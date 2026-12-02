@@ -1,0 +1,412 @@
+[1mdiff --git a/.gitignore b/.gitignore[m
+[1mnew file mode 100644[m
+[1mindex 0000000..a927828[m
+[1m--- /dev/null[m
+[1m+++ b/.gitignore[m
+[36m@@ -0,0 +1,4 @@[m
+[32m+[m[32mout/[m
+[32m+[m[32m*.class[m
+[32m+[m[32m.idea/[m
+[32m+[m[32m.vscode/[m
+[1mdiff --git a/GUIA_EJECUCION.md b/GUIA_EJECUCION.md[m
+[1mnew file mode 100644[m
+[1mindex 0000000..c8f01a7[m
+[1m--- /dev/null[m
+[1m+++ b/GUIA_EJECUCION.md[m
+[36m@@ -0,0 +1,269 @@[m
+[32m+[m[32m# Guía de compilación, ejecución, pruebas y gestión de cambios[m
+[32m+[m
+[32m+[m[32m**Calidad de Software — Semana 11 | Order Management System**[m
+[32m+[m
+[32m+[m[32m## 1. Requisitos y preparación[m
+[32m+[m
+[32m+[m[32m- JDK 8 o superior (incluye `java` y `javac`).[m
+[32m+[m[32m- Git instalado.[m
+[32m+[m[32m- Cuenta de GitHub y acceso al repositorio del equipo.[m
+[32m+[m[32m- Editor de código o IDE de tu elección (opcional).[m
+[32m+[m
+[32m+[m[32mNo se requiere Maven, Gradle, JUnit ni dependencias externas.[m
+[32m+[m
+[32m+[m[32mAbre una terminal en la raíz del proyecto (la carpeta descomprimida o clonada), donde se encuentran `src`, `test` y `README.md`. Los comandos siguientes funcionan en CMD, PowerShell, Bash y terminales habituales de macOS y Linux.[m
+[32m+[m
+[32m+[m[32mVerifica el ambiente:[m
+[32m+[m
+[32m+[m[32m```sh[m
+[32m+[m[32mjava -version[m
+[32m+[m[32mjavac -version[m
+[32m+[m[32mgit --version[m
+[32m+[m[32m```[m
+[32m+[m
+[32m+[m[32mSi `javac` no está disponible, comprueba que tienes un JDK instalado y configurado en PATH.[m
+[32m+[m
+[32m+[m[32m## 2. Compilación de la aplicación[m
+[32m+[m
+[32m+[m[32mCrea la carpeta de salida una sola vez (omite este comando si ya existe):[m
+[32m+[m
+[32m+[m[32m```sh[m
+[32m+[m[32mmkdir out[m
+[32m+[m[32m```[m
+[32m+[m
+[32m+[m[32mCompila el proyecto:[m
+[32m+[m
+[32m+[m[32m```sh[m
+[32m+[m[32mjavac -d out -sourcepath src src/Main.java[m
+[32m+[m[32m```[m
+[32m+[m
+[32m+[m[32m- `-d out`: ubicación de los archivos compilados `.class`.[m
+[32m+[m[32m- `-sourcepath src`: ubicación de los archivos fuente referenciados.[m
+[32m+[m[32m- `src/Main.java`: clase de entrada de la aplicación.[m
+[32m+[m
+[32m+[m[32mUna compilación correcta normalmente no muestra mensajes.[m
+[32m+[m
+[32m+[m[32m## 3. Ejecución de la aplicación[m
+[32m+[m
+[32m+[m[32m```sh[m
+[32m+[m[32mjava -cp out Main[m
+[32m+[m[32m```[m
+[32m+[m
+[32m+[m[32m`-cp out` indica dónde buscar las clases compiladas.[m
+[32m+[m
+[32m+[m[32mSalida esperada del proyecto inicial:[m
+[32m+[m
+[32m+[m[32m```text[m
+[32m+[m[32mINVOICE A01 | total cents=9500 | collected cents=9500[m
+[32m+[m[32mEMAIL: Order confirmed: A01[m
+[32m+[m[32mINVOICE A02 | total cents=18000 | collected cents=0[m
+[32m+[m[32mEMAIL: Order confirmed: A02[m
+[32m+[m[32m```[m
+[32m+[m
+[32m+[m[32m| Pedido | Cliente | Valor original | Descuento | Total | Cobrado inmediatamente |[m
+[32m+[m[32m|---|---|---:|---:|---:|---:|[m
+[32m+[m[32m| A01 | Regular | $100 | 5 % | $95 | $95 |[m
+[32m+[m[32m| A02 | Premium | $200 | 10 % | $180 | $0 |[m
+[32m+[m
+[32m+[m[32mLos importes se manejan en centavos enteros para evitar los problemas de representación binaria de `double`. El pedido A02 utiliza pago diferido: su total es $180, pero no se cobra inmediatamente.[m
+[32m+[m
+[32m+[m[32m## 4. Compilación y ejecución de pruebas de regresión[m
+[32m+[m
+[32m+[m[32mDespués de compilar la aplicación, compila las pruebas:[m
+[32m+[m
+[32m+[m[32m```sh[m
+[32m+[m[32mjavac -cp out -d out -sourcepath src test/OrderManagementTest.java[m
+[32m+[m[32m```[m
+[32m+[m
+[32m+[m[32mEjecuta las pruebas:[m
+[32m+[m
+[32m+[m[32m```sh[m
+[32m+[m[32mjava -cp out OrderManagementTest[m
+[32m+[m[32m```[m
+[32m+[m
+[32m+[m[32mLa clase `OrderManagementTest` utiliza Java puro. Cada comprobación exitosa imprime `PASS`; una comprobación fallida lanza `AssertionError` y detiene la ejecución. No requiere JUnit ni activar `-ea`.[m
+[32m+[m
+[32m+[m[32m| Prueba | Comportamiento esperado |[m
+[32m+[m[32m|---|---|[m
+[32m+[m[32m| Regular discount | Total de 9500 centavos |[m
+[32m+[m[32m| Premium discount | Total de 18000 centavos |[m
+[32m+[m[32m| No discount | Total sin descuento de 10000 centavos |[m
+[32m+[m[32m| Immediate payment | Cobro de 9500 centavos |[m
+[32m+[m[32m| Deferred payment | Cobro inmediato de 0 centavos |[m
+[32m+[m[32m| Stored regular order | Pedido regular recuperable |[m
+[32m+[m[32m| Stored deferred order | Pedido diferido recuperable |[m
+[32m+[m[32m| Unknown order | Resultado nulo para un pedido inexistente |[m
+[32m+[m
+[32m+[m[32mAl finalizar correctamente, aparece:[m
+[32m+[m
+[32m+[m[32m```text[m
+[32m+[m[32mPassed: 8[m
+[32m+[m[32m```[m
+[32m+[m
+[32m+[m[32mTambién se imprimen las facturas y notificaciones correspondientes a los pedidos de prueba.[m
+[32m+[m
+[32m+[m[32m**Importante:** las pruebas de regresión verifican el comportamiento funcional cubierto por las comprobaciones, no certifican el cumplimiento de SOLID. La calidad del diseño se evalúa mediante revisión del código y justificación técnica.[m
+[32m+[m
+[32m+[m[32m## 5. Configuración inicial de Git y GitHub[m
+[32m+[m
+[32m+[m[32mRealiza esta configuración una sola vez, cuando el docente haya conformado los equipos y antes de comenzar SRP. El código original debe estar sin refactorizaciones y las ocho pruebas iniciales deben ser exitosas. Cada equipo utilizará un único repositorio durante las tres sesiones.[m
+[32m+[m
+[32m+[m[32m### 5.1. Inicializar el repositorio local (un integrante por equipo)[m
+[32m+[m
+[32m+[m[32mDesde la raíz del proyecto, ejecuta `git status`. Si Git indica que no existe un repositorio, inicialízalo:[m
+[32m+[m
+[32m+[m[32m```sh[m
+[32m+[m[32mgit init[m
+[32m+[m[32mgit branch -M main[m
+[32m+[m[32m```[m
+[32m+[m
+[32m+[m[32mSi ya existe un repositorio, verifica con `git rev-parse --show-toplevel` que su raíz corresponde al proyecto. No reinicialices un repositorio del equipo ni trabajes dentro de otro repositorio por accidente.[m
+[32m+[m
+[32m+[m[32mConfigura tu identidad únicamente para este repositorio:[m
+[32m+[m
+[32m+[m[32m```sh[m
+[32m+[m[32mgit config --local user.name "Nombre del estudiante"[m
+[32m+[m[32mgit config --local user.email "correo-del-estudiante"[m
+[32m+[m[32mgit config user.name[m
+[32m+[m[32mgit config user.email[m
+[32m+[m[32m```[m
+[32m+[m
+[32m+[m[32mReemplaza los valores con tus datos. Usa un correo asociado a GitHub o el correo privado que proporciona GitHub.[m
+[32m+[m
+[32m+[m[32m### 5.2. Registrar la línea base original[m
+[32m+[m
+[32m+[m[32mEl archivo `.gitignore` incluido excluye `out/`, `*.class`, `.idea/` y `.vscode/`. No es necesario crearlo nuevamente.[m
+[32m+[m
+[32m+[m[32mSi el repositorio es nuevo y el proyecto está sin modificaciones, registra el código original:[m
+[32m+[m
+[32m+[m[32m```sh[m
+[32m+[m[32mgit status[m
+[32m+[m[32mgit add .[m
+[32m+[m[32mgit diff --staged[m
+[32m+[m[32mgit status[m
+[32m+[m[32mgit commit -m "chore: register original OMS project"[m
+[32m+[m[32mgit log --oneline[m
+[32m+[m[32m```[m
+[32m+[m
+[32m+[m[32mComprueba que el historial contiene el primer commit y que no se incluyen archivos compilados ni credenciales. Si ya existe el commit original del equipo, no lo repitas.[m
+[32m+[m
+[32m+[m[32mOpcionalmente, identifica la línea base con una etiqueta:[m
+[32m+[m
+[32m+[m[32m```sh[m
+[32m+[m[32mgit tag v1.0-base[m
+[32m+[m[32m```[m
+[32m+[m
+[32m+[m[32mSi ya modificaste el código sin registrar la línea base, conserva tu trabajo en otra carpeta, descomprime una copia limpia del ZIP original y registra primero esa versión. Después copia tus cambios, verifica las pruebas y crea el commit de refactorización.[m
+[32m+[m
+[32m+[m[32m### 5.3. Crear y conectar el repositorio remoto[m
+[32m+[m
+[32m+[m[32mUn integrante crea un repositorio privado en https://github.com/new, por ejemplo `solid-oms-grupo-01`. Créalo vacío, sin README, licencia ni `.gitignore` adicionales.[m
+[32m+[m
+[32m+[m[32mDesde la raíz del repositorio local, sustituye la URL de ejemplo por la real:[m
+[32m+[m
+[32m+[m[32m```sh[m
+[32m+[m[32mgit remote add origin https://github.com/USUARIO/solid-oms-grupo-01.git[m
+[32m+[m[32mgit remote -v[m
+[32m+[m[32mgit push -u origin main[m
+[32m+[m[32m```[m
+[32m+[m
+[32m+[m[32mSi `origin` ya existe, verifica que corresponde al repositorio correcto antes de continuar; no lo agregues nuevamente. Si creaste la etiqueta inicial, publícala también:[m
+[32m+[m
+[32m+[m[32m```sh[m
+[32m+[m[32mgit push origin v1.0-base[m
+[32m+[m[32m```[m
+[32m+[m
+[32m+[m[32mAutentícate mediante el mecanismo disponible (gestor de credenciales, token de acceso personal para HTTPS o SSH con la URL correspondiente). No incluyas tokens en archivos, comandos guardados ni en el repositorio.[m
+[32m+[m
+[32m+[m[32mVerifica en GitHub que el código original y el commit inicial estén disponibles.[m
+[32m+[m
+[32m+[m[32m### 5.4. Incorporar a los integrantes del equipo[m
+[32m+[m
+[32m+[m[32mEl propietario invita a los demás integrantes y al docente al repositorio. Una vez aceptada la invitación, cada integrante clona el repositorio desde su directorio de trabajo:[m
+[32m+[m
+[32m+[m[32m```sh[m
+[32m+[m[32mgit clone https://github.com/USUARIO/solid-oms-grupo-01.git[m
+[32m+[m[32mcd solid-oms-grupo-01[m
+[32m+[m[32mgit config --local user.name "Nombre del estudiante"[m
+[32m+[m[32mgit config --local user.email "correo-del-estudiante"[m
+[32m+[m[32m```[m
+[32m+[m
+[32m+[m[32mLos integrantes que clonan el repositorio no deben ejecutar `git init` ni crear otro repositorio independiente.[m
+[32m+[m
+[32m+[m[32m### 5.5. Verificar antes de comenzar SRP[m
+[32m+[m
+[32m+[m[32m```sh[m
+[32m+[m[32mgit status[m
+[32m+[m[32mgit log --oneline[m
+[32m+[m[32mgit remote -v[m
+[32m+[m[32m```[m
+[32m+[m
+[32m+[m[32mComprueba que el repositorio corresponde al equipo, que existe el commit original y que no hay cambios pendientes. Cada integrante debe utilizar su propia identidad Git.[m
+[32m+[m
+[32m+[m[32m## 6. Flujo de trabajo durante las refactorizaciones[m
+[32m+[m
+[32m+[m[32mPara mantener el foco en SOLID, trabajaremos de manera coordinada y secuencial sobre `main`. No es necesario crear ramas adicionales. Evita modificar simultáneamente los mismos archivos sin coordinación.[m
+[32m+[m
+[32m+[m[32m### 6.1. Actualizar el repositorio antes de trabajar[m
+[32m+[m
+[32m+[m[32m```sh[m
+[32m+[m[32mgit status[m
+[32m+[m[32mgit pull --ff-only origin main[m
+[32m+[m[32m```[m
+[32m+[m
+[32m+[m[32mEjecuta el segundo comando únicamente si no tienes cambios locales pendientes y estás en `main`. Si hay divergencias o cambios pendientes, coordina con el equipo antes de continuar.[m
+[32m+[m
+[32m+[m[32m### 6.2. Analizar, refactorizar y verificar[m
+[32m+[m
+[32m+[m[32m1. Ejecuta la aplicación y las pruebas antes de modificar el código.[m
+[32m+[m[32m2. Identifica el problema de diseño y propone una solución.[m
+[32m+[m[32m3. Implementa la refactorización correspondiente al principio revisado.[m
+[32m+[m[32m4. Elimina los archivos compilados antiguos antes de recompilar. Puedes borrar únicamente la carpeta `out` desde el explorador y volver a crearla con `mkdir out`.[m
+[32m+[m[32m5. Repite los comandos de compilación y ejecución de las secciones 2 a 4.[m
+[32m+[m[32m6. Conserva las ocho comprobaciones originales. Si cambian las interfaces públicas, adapta la preparación o invocación de las pruebas sin eliminar ni debilitar sus comprobaciones.[m
+[32m+[m[32m7. Comprueba también los escenarios adicionales de cada principio, como el descuento VIP o la sustitución del repositorio. Las ocho pruebas iniciales no cubren funcionalidades nuevas. Conserva las comprobaciones adicionales como pruebas o escenarios ejecutables y documenta aquí cómo reproducirlos.[m
+[32m+[m[32m8. Registra el problema, la solución y el beneficio en `README.md`. Actualiza esta guía si cambian los comandos de ejecución.[m
+[32m+[m
+[32m+[m[32m### 6.3. Registrar y publicar los cambios[m
+[32m+[m
+[32m+[m[32mRevisa el estado y las diferencias antes de registrar los cambios:[m
+[32m+[m
+[32m+[m[32m```sh[m
+[32m+[m[32mgit status[m
+[32m+[m[32mgit diff[m
+[32m+[m[32m```[m
+[32m+[m
+[32m+[m[32mPor ejemplo, después de separar la facturación en la aplicación guiada del recurso SRP:[m
+[32m+[m
+[32m+[m[32m```sh[m
+[32m+[m[32mgit add src/InvoiceGenerator.java src/OrderService.java README.md[m
+[32m+[m[32mgit diff --staged[m
+[32m+[m[32mgit commit -m "refactor: extract invoice generation"[m
+[32m+[m[32mgit push origin main[m
+[32m+[m[32mgit log --oneline[m
+[32m+[m[32m```[m
+[32m+[m
+[32m+[m[32mEn las siguientes actividades, ajusta los archivos y el mensaje del commit a los cambios realmente realizados. Incluye las pruebas y esta guía cuando se hayan modificado. Verifica en GitHub que el commit esté publicado.[m
+[32m+[m
+[32m+[m[32mEjemplos de mensajes para continuar:[m
+[32m+[m
+[32m+[m[32m```text[m
+[32m+[m[32mrefactor: complete SRP[m
+[32m+[m[32mrefactor: apply OCP[m
+[32m+[m[32mfeat: add VIP discount[m
+[32m+[m[32mrefactor: apply LSP[m
+[32m+[m[32mrefactor: apply ISP[m
+[32m+[m[32mrefactor: apply DIP[m
+[32m+[m[32m```[m
+[32m+[m
+[32m+[m[32mSi Git rechaza el `push` o informa de divergencias, solicita apoyo al docente. No utilices `git push --force` ni elimines cambios de otros integrantes.[m
+[32m+[m
+[32m+[m[32m### 6.4. Verificación final[m
+[32m+[m
+[32m+[m[32m- El proyecto compila y ejecuta correctamente.[m
+[32m+[m[32m- Las ocho pruebas originales son exitosas y se verificaron los escenarios adicionales.[m
+[32m+[m[32m- El README registra las mejoras de los cinco principios SOLID.[m
+[32m+[m[32m- El historial contiene el código original y las refactorizaciones incrementales.[m
+[32m+[m[32m- Los cambios finales están publicados y el docente tiene acceso al repositorio.[m
+[32m+[m
+[32m+[m[32mNo se necesitan capturas de pantalla como evidencia de ejecución. La carpeta `out` permanece excluida del control de versiones. No vuelvas a ejecutar `git init` para cada principio SOLID.[m
+[1mdiff --git a/README.md b/README.md[m
+[1mnew file mode 100644[m
+[1mindex 0000000..7e1632a[m
+[1m--- /dev/null[m
+[1m+++ b/README.md[m
+[36m@@ -0,0 +1,52 @@[m
+[32m+[m
+[32m+[m[32m# Order Management System – Aplicación de SOLID[m
+[32m+[m
+[32m+[m[32m## 1. Información del equipo[m
+[32m+[m
+[32m+[m[32m- Grupo:[m
+[32m+[m[32m- Integrantes:[m
+[32m+[m[32m  -[m[41m [m
+[32m+[m[32m  -[m[41m [m
+[32m+[m[32m  -[m[41m [m
+[32m+[m[32m  -[m[41m [m
+[32m+[m
+[32m+[m[32m## 2. Objetivo[m
+[32m+[m
+[32m+[m[32mMejorar el diseño del proyecto Order Management System mediante[m
+[32m+[m[32mla aplicación de los cinco principios SOLID, conservando su[m
+[32m+[m[32mcomportamiento funcional.[m
+[32m+[m
+[32m+[m[32m## 3. Aplicación de los principios SOLID[m
+[32m+[m
+[32m+[m[32m| Principio | Violación identificada | Solución implementada | Beneficio obtenido |[m
+[32m+[m[32m|-----------|------------------------|-----------------------|--------------------|[m
+[32m+[m[32m| SRP       |                        |                       |                    |[m
+[32m+[m[32m| OCP       |                        |                       |                    |[m
+[32m+[m[32m| LSP       |                        |                       |                    |[m
+[32m+[m[32m| ISP       |                        |                       |                    |[m
+[32m+[m[32m| DIP       |                        |                       |                    |[m
+[32m+[m
+[32m+[m[32m## 4. Verificación funcional[m
+[32m+[m
+[32m+[m[32m| Comprobación | Resultado (PASS / FAIL) |[m
+[32m+[m[32m|--------------|-------------------------|[m
+[32m+[m[32m| Compilación y ejecución | |[m
+[32m+[m[32m| Ocho pruebas de regresión originales | |[m
+[32m+[m[32m| Descuento VIP del 20 % | |[m
+[32m+[m[32m| Pago inmediato y diferido | |[m
+[32m+[m[32m| Generación de facturas y notificaciones | |[m
+[32m+[m[32m| Funcionamiento con un repositorio alternativo | |[m
+[32m+[m
+[32m+[m[32m## 5. Conclusión grupal[m
+[32m+[m
+[32m+[m[32mExplica brevemente cuál fue la mejora de diseño más significativa[m
+[32m+[m[32mdel proyecto y por qué.[m
+[32m+[m
+[32m+[m[32mMáximo 100 palabras.[m
+[32m+[m
+[32m+[m[32m## 6. Instrucciones de ejecución[m
+[32m+[m
+[32m+[m[32mConsultar el archivo GUIA_EJECUCION.md.[m
+[32m+[m
+[32m+[m[32mSi la refactorización requiere cambios en los comandos de[m
+[32m+[m[32mcompilación o ejecución, actualizar dicho archivo.[m
+[1mdiff --git a/src/CreditCardPayment.java b/src/CreditCardPayment.java[m
+[1mnew file mode 100644[m
+[1mindex 0000000..45b6f71[m
+[1m--- /dev/null[m
+[1m+++ b/src/CreditCardPayment.java[m
+[36m@@ -0,0 +1,3 @@[m
+[32m+[m[32mpublic class CreditCardPayment extends Payment {[m
+[32m+[m[32m    public long pay(long amountCents) { return amountCents; }[m
+[32m+[m[32m}[m
+[1mdiff --git a/src/DeferredPayment.java b/src/DeferredPayment.java[m
+[1mnew file mode 100644[m
+[1mindex 0000000..fea1685[m
+[1m--- /dev/null[m
+[1m+++ b/src/DeferredPayment.java[m
+[36m@@ -0,0 +1,4 @@[m
+[32m+[m[32mpublic class DeferredPayment extends Payment {[m
+[32m+[m[32m    // Deferred orders collect nothing today.[m
+[32m+[m[32m    public long pay(long amountCents) { return 0; }[m
+[32m+[m[32m}[m
+[1mdiff --git a/src/DiscountCalculator.java b/src/DiscountCalculator.java[m
+[1mnew file mode 100644[m
+[1mindex 0000000..c5cc028[m
+[1m--- /dev/null[m
+[1m+++ b/src/DiscountCalculator.java[m
+[36m@@ -0,0 +1,11 @@[m
+[32m+[m[32mpublic class DiscountCalculator {[m
+[32m+[m[32m    public long finalAmount(Order order) {[m
+[32m+[m[32m        int percentage = 0;[m
+[32m+[m[32m        if (order.getCustomerType().equals("REGULAR")) {[m
+[32m+[m[32m            percentage = 5;[m
+[32m+[m[32m        } else if (order.getCustomerType().equals("PREMIUM")) {[m
+[32m+[m[32m            percentage = 10;[m
+[32m+[m[32m        }[m
+[32m+[m[32m        return order.getTotalCents() - order.getTotalCents() * percentage / 100;[m
+[32m+[m[32m    }[m
+[32m+[m[32m}[m
+[1mdiff --git a/src/EmailNotification.java b/src/EmailNotification.java[m
+[1mnew file mode 100644[m
+[1mindex 0000000..fb5c4e8[m
+[1m--- /dev/null[m
+[1m+++ b/src/EmailNotification.java[m
+[36m@@ -0,0 +1,5 @@[m
+[32m+[m[32mpublic class EmailNotification implements NotificationService {[m
+[32m+[m[32m    public void sendEmail(String message) { System.out.println("EMAIL: " + message); }[m
+[32m+[m[32m    public void sendSMS(String message) { throw new UnsupportedOperationException("SMS unavailable"); }[m
+[32m+[m[32m    public void sendPush(String message) { throw new UnsupportedOperationException("Push unavailable"); }[m
+[32m+[m[32m}[m
+[1mdiff --git a/src/Main.java b/src/Main.java[m
+[1mnew file mode 100644[m
+[1mindex 0000000..590dedf[m
+[1m--- /dev/null[m
+[1m+++ b/src/Main.java[m
+[36m@@ -0,0 +1,7 @@[m
+[32m+[m[32mpublic class Main {[m
+[32m+[m[32m    public static void main(String[] args) {[m
+[32m+[m[32m        OrderService service = new OrderService();[m
+[32m+[m[32m        service.processOrder(new Order("A01", 10000, "REGULAR"), new CreditCardPayment());[m
+[32m+[m[32m        service.processOrder(new Order("A02", 20000, "PREMIUM"), new DeferredPayment());[m
+[32m+[m[32m    }[m
+[32m+[m[32m}[m
+[1mdiff --git a/src/MemoryOrderRepository.java b/src/MemoryOrderRepository.java[m
+[1mnew file mode 100644[m
+[1mindex 0000000..7adc773[m
+[1m--- /dev/null[m
+[1m+++ b/src/MemoryOrderRepository.java[m
+[36m@@ -0,0 +1,7 @@[m
+[32m+[m[32mimport java.util.HashMap;[m
+[32m+[m[32mimport java.util.Map;[m
+[32m+[m[32mpublic class MemoryOrderReposi
